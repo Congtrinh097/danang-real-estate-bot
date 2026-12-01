@@ -48,6 +48,7 @@ import TopupModal from "./components/TopupModal";
 import DueDiligenceModal from "./components/DueDiligenceModal";
 import DueDiligenceHistory from "./components/DueDiligenceHistory";
 import DueDiligenceSettingsModal from "./components/DueDiligenceSettingsModal";
+import DueDiligenceWorkspace from "./components/DueDiligenceWorkspace";
 import ErrorBoundary from "./components/ErrorBoundary";
 import "./components/DueDiligenceModal.css";
 
@@ -229,6 +230,7 @@ function TenantSupportPanel({ onNavigate }) {
         </div>
         <div className="header-nav">
           <button className="nav-tab-btn" onClick={() => onNavigate("chat")}><MessageSquare size={14} /> Tư vấn BĐS</button>
+          <button className="nav-tab-btn" onClick={() => onNavigate("due_diligence")}><ShieldCheck size={14} /> Thẩm Định BĐS</button>
           <button className="nav-tab-btn active"><LifeBuoy size={14} /> Tenant Support</button>
           <button className="nav-tab-btn" onClick={() => onNavigate("admin_legal")}><Scale size={14} /> Quản trị</button>
         </div>
@@ -1549,6 +1551,12 @@ export default function App() {
                   <MessageSquare size={14} /> <span className="nav-btn-text">Tư Vấn BĐS</span>
                 </button>
                 <button
+                  className={`nav-tab-btn ${activeTab === "due_diligence" ? "active" : ""}`}
+                  onClick={() => setActiveTab("due_diligence")}
+                >
+                  <ShieldCheck size={14} /> <span className="nav-btn-text">Thẩm Định BĐS</span>
+                </button>
+                <button
                   className={`nav-tab-btn ${activeTab === "tenant" ? "active" : ""}`}
                   onClick={() => setActiveTab("tenant")}
                 >
@@ -1834,6 +1842,56 @@ export default function App() {
         </div>
       ) : activeTab === "tenant" ? (
         <TenantSupportPanel onNavigate={setActiveTab} />
+      ) : activeTab === "due_diligence" ? (
+        /* ==================== MÀN HÌNH THẨM ĐỊNH BĐS CHUYÊN SÂU ==================== */
+        <div className="admin-view-container" style={{ background: "#0b1329", minHeight: "100vh" }}>
+          <div className="admin-header">
+            <div className="admin-header-title-group">
+              <button
+                className="btn-mobile-menu"
+                onClick={() => setIsMobileSidebarOpen(true)}
+                title="Mở menu"
+              >
+                <Menu size={20} />
+              </button>
+              <div>
+                <h2 className="admin-title">Thẩm Định Bất Động Sản Chuyên Sâu</h2>
+                <p className="admin-subtitle">
+                  Chọn BĐS từ danh sách hoặc dán liên kết tin đăng bất kỳ để chạy Multi-Agent Due Diligence
+                </p>
+              </div>
+            </div>
+
+            <div className="header-nav">
+              <button className="nav-tab-btn" onClick={() => setActiveTab("chat")}>
+                <MessageSquare size={14} /> <span className="nav-btn-text">Về Khung Chat</span>
+              </button>
+              <button className="nav-tab-btn active">
+                <ShieldCheck size={14} /> <span className="nav-btn-text">Thẩm Định BĐS</span>
+              </button>
+              <button className="nav-tab-btn" onClick={() => setActiveTab("tenant")}>
+                <LifeBuoy size={14} /> <span className="nav-btn-text">Tenant Support</span>
+              </button>
+              <button className="nav-tab-btn" onClick={() => setActiveTab("due_diligence_history")}>
+                <History size={14} /> <span className="nav-btn-text">Lịch Sử Thẩm Định</span>
+              </button>
+              <button className="nav-tab-btn" onClick={() => setActiveTab("admin_legal")}>
+                <Scale size={14} /> <span className="nav-btn-text">Quản Trị</span>
+              </button>
+            </div>
+          </div>
+
+          <ErrorBoundary title="Không thể tải màn hình Thẩm Định BĐS">
+            <DueDiligenceWorkspace
+              API_BASE={API_BASE}
+              userId={userId}
+              userWallet={userWallet}
+              onOpenTopup={() => setShowTopupModal(true)}
+              onRequireTopup={() => setShowTopupModal(true)}
+              onWalletUpdate={(w) => setUserWallet(w)}
+            />
+          </ErrorBoundary>
+        </div>
       ) : activeTab === "due_diligence_history" ? (
         /* ==================== MÀN HÌNH LỊCH SỬ THẨM ĐỊNH BĐS ==================== */
         <div className="admin-view-container" style={{ background: "#0b1329", minHeight: "100vh" }}>
@@ -1857,6 +1915,9 @@ export default function App() {
             <div className="header-nav">
               <button className="nav-tab-btn" onClick={() => setActiveTab("chat")}>
                 <MessageSquare size={14} /> <span className="nav-btn-text">Về Khung Chat</span>
+              </button>
+              <button className="nav-tab-btn" onClick={() => setActiveTab("due_diligence")}>
+                <ShieldCheck size={14} /> <span className="nav-btn-text">Thẩm Định BĐS</span>
               </button>
               <button className="nav-tab-btn" onClick={() => setActiveTab("tenant")}>
                 <LifeBuoy size={14} /> <span className="nav-btn-text">Tenant Support</span>
@@ -1919,6 +1980,9 @@ export default function App() {
             <div className="header-nav">
               <button className="nav-tab-btn" onClick={() => setActiveTab("chat")}>
                 <MessageSquare size={14} /> <span className="nav-btn-text">Về Khung Chat</span>
+              </button>
+              <button className="nav-tab-btn" onClick={() => setActiveTab("due_diligence")}>
+                <ShieldCheck size={14} /> <span className="nav-btn-text">Thẩm Định BĐS</span>
               </button>
               <button className="nav-tab-btn" onClick={() => setActiveTab("tenant")}>
                 <LifeBuoy size={14} /> <span className="nav-btn-text">Tenant Support</span>

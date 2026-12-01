@@ -33,6 +33,20 @@
   animation: ddSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.dd-embedded-wrapper {
+  width: 100%;
+}
+
+.dd-modal-container.embedded {
+  max-width: 100%;
+  height: auto;
+  max-height: none;
+  min-height: 540px;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(226, 232, 240, 0.9);
+  animation: none;
+}
+
 /* Header */
 .dd-modal-header {
   padding: 18px 24px;

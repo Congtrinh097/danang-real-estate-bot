@@ -142,13 +142,14 @@ export default function DueDiligenceModal({
   onWalletUpdate,
   initialDossier = null,
   initialTaskId = null,
-  initialIsCached = false
+  initialIsCached = false,
+  embedded = false
 }) {
   const [objective, setObjective] = useState("residential");
   const [equityRatio, setEquityRatio] = useState(0.7);
   const [isConfigCollapsed, setIsConfigCollapsed] = useState(false);
   const [enableDeepResearch, setEnableDeepResearch] = useState(false);
-  const [developerName, setDeveloperName] = useState("");
+  const [developerName, setDeveloperName] = useState(property?.developer_name || "");
 
   // Execution & Stream State
   const [taskId, setTaskId] = useState(null);
@@ -206,6 +207,7 @@ export default function DueDiligenceModal({
       setIsQuotaError(false);
       setIsConfigCollapsed(false);
       setActiveTab("overview");
+      setDeveloperName(property?.developer_name || "");
     }
 
     if (isOpen && initialDossier) {
@@ -289,7 +291,10 @@ export default function DueDiligenceModal({
           loan_amount_vnd: loanAmount,
           user_id: userId,
           enable_deep_research: enableDeepResearch,
-          developer_name: developerName.trim() || undefined
+          developer_name: developerName.trim() || undefined,
+          source_url: property.source_url || undefined,
+          description: property.description || undefined,
+          legal_status: property.legal_status || undefined
         })
       });
 
@@ -905,41 +910,56 @@ export default function DueDiligenceModal({
     }
   };
 
-  return (
-    <div className="dd-modal-overlay" onClick={onClose}>
-      <div className="dd-modal-container" onClick={(e) => e.stopPropagation()}>
-        {/* Header */}
-        <div className="dd-modal-header">
-          <div className="dd-header-left">
-            <div className="dd-header-icon-box">
-              <Scale size={24} />
-            </div>
-            <div className="dd-header-titles">
-              <h3 className="dd-header-title">{property.title}</h3>
-              <div className="dd-header-subtitle">
+  const content = (
+    <div
+      className={`dd-modal-container ${embedded ? "embedded" : ""}`}
+      onClick={(e) => !embedded && e.stopPropagation()}
+    >
+      {/* Header */}
+      <div className="dd-modal-header">
+        <div className="dd-header-left">
+          <div className="dd-header-icon-box">
+            <Scale size={24} />
+          </div>
+          <div className="dd-header-titles">
+            <h3 className="dd-header-title">{property.title}</h3>
+            <div className="dd-header-subtitle">
+              <span className="dd-property-tag">
+                <MapPin size={11} />
+                {property.ward ? `${property.ward}, ` : ""}{property.district}
+              </span>
+              {areaM2 > 0 && (
                 <span className="dd-property-tag">
-                  <MapPin size={11} />
-                  {property.ward ? `${property.ward}, ` : ""}{property.district}
+                  <Maximize2 size={11} />
+                  {areaM2} m²
                 </span>
-                {areaM2 > 0 && (
-                  <span className="dd-property-tag">
-                    <Maximize2 size={11} />
-                    {areaM2} m²
-                  </span>
-                )}
-                <span className="dd-property-price-tag">{formatMillionPrice(propertyPrice)}</span>
-                {(userWallet?.balance_vnd !== undefined || userWallet?.balance !== undefined) && (
-                  <span className="dd-property-tag" title="Số dư ví AI">
-                    <Wallet size={11} /> {formatVND(userWallet?.balance_vnd ?? userWallet?.balance)}
-                  </span>
-                )}
-              </div>
+              )}
+              <span className="dd-property-price-tag">{formatMillionPrice(propertyPrice)}</span>
+              {(userWallet?.balance_vnd !== undefined || userWallet?.balance !== undefined) && (
+                <span className="dd-property-tag" title="Số dư ví AI">
+                  <Wallet size={11} /> {formatVND(userWallet?.balance_vnd ?? userWallet?.balance)}
+                </span>
+              )}
             </div>
           </div>
+        </div>
+        {!embedded ? (
           <button className="dd-btn-close" onClick={onClose} title="Đóng">
             <X size={18} />
           </button>
-        </div>
+        ) : (
+          onClose && (
+            <button
+              type="button"
+              className="dd-btn-toggle-config"
+              onClick={onClose}
+              title="Chọn lại bất động sản khác"
+            >
+              Đổi BĐS khác
+            </button>
+          )
+        )}
+      </div>
 
         {/* Modal Body */}
         <div className="dd-modal-body">
@@ -2044,6 +2064,15 @@ export default function DueDiligenceModal({
           )}
         </div>
       </div>
+  );
+
+  if (embedded) {
+    return <div className="dd-embedded-wrapper">{content}</div>;
+  }
+
+  return (
+    <div className="dd-modal-overlay" onClick={onClose}>
+      {content}
     </div>
   );
 }

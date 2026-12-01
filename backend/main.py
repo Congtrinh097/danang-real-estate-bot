@@ -826,6 +826,62 @@ class DueDiligenceCacheClearRequest(BaseModel):
     property_id: Optional[str] = None
 
 
+class PropertyExtractUrlRequest(BaseModel):
+    url: str
+
+
+@app.get("/api/properties")
+def list_properties(
+    q: Optional[str] = None,
+    district: Optional[str] = None,
+    category: Optional[str] = None,
+    property_type: Optional[str] = None,
+):
+    """Trả về danh sách bất động sản mẫu từ dataset Đà Nẵng phục vụ chọn lọc thẩm định."""
+    data_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "danang_properties.json")
+    if not os.path.exists(data_path):
+        return {"success": True, "properties": [], "total": 0}
+
+    with open(data_path, "r", encoding="utf-8") as f:
+        items = json.load(f)
+
+    if district and district != "all":
+        d_lower = district.strip().lower()
+        items = [p for p in items if (p.get("district") or "").strip().lower() == d_lower]
+    if category and category != "all":
+        c_lower = category.strip().lower()
+        items = [p for p in items if (p.get("category") or "").strip().lower() == c_lower]
+    if property_type and property_type != "all":
+        t_lower = property_type.strip().lower()
+        items = [p for p in items if (p.get("property_type") or "").strip().lower() == t_lower]
+    if q and q.strip():
+        kw = q.strip().lower()
+        items = [
+            p for p in items
+            if kw in (p.get("title") or "").lower()
+            or kw in (p.get("district") or "").lower()
+            or kw in (p.get("ward") or "").lower()
+            or kw in (p.get("description") or "").lower()
+        ]
+
+    return {"success": True, "properties": items, "total": len(items)}
+
+
+@app.post("/api/due-diligence/extract-url")
+def extract_property_url(req: PropertyExtractUrlRequest):
+    """Trích xuất dữ liệu bất động sản có cấu trúc từ URL tin đăng bất kỳ."""
+    from property_url_extractor import extract_property_from_url
+
+    try:
+        extracted = extract_property_from_url(req.url)
+        data = extracted.model_dump() if hasattr(extracted, "model_dump") else dict(extracted)
+        return {"success": True, "property": data, "warnings": data.get("warnings", [])}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail=f"Lỗi khi trích xuất dữ liệu từ liên kết: {exc}")
+
+
 @app.post("/api/due-diligence")
 async def submit_due_diligence(req: DueDiligenceRequest):
     """

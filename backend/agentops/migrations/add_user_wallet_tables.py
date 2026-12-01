@@ -27,9 +27,9 @@ def run_user_wallet_migrations():
             created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
             updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
         );
-        ALTER TABLE user_wallets ALTER COLUMN daily_free_limit_vnd DROP NOT NULL;
-        ALTER TABLE user_wallets ADD COLUMN IF NOT EXISTS daily_free_limit_override_vnd NUMERIC(14, 2) DEFAULT NULL;
         """)
+        cur.execute("ALTER TABLE user_wallets ALTER COLUMN daily_free_limit_vnd DROP NOT NULL;")
+        cur.execute("ALTER TABLE user_wallets ADD COLUMN IF NOT EXISTS daily_free_limit_override_vnd NUMERIC(14, 2) DEFAULT NULL;")
 
         # 2. Bảng theo dõi chi tiêu từng ngày của user (user_daily_usage)
         cur.execute("""

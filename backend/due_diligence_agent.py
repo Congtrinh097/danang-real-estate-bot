@@ -34,6 +34,7 @@ from langchain_core.tools import tool
 from langchain_core.language_models.chat_models import BaseChatModel
 from deepagents import create_deep_agent
 from deepagents.middleware.subagents import SubAgent
+from due_diligence_guardrails import DueDiligenceToolGuardrailMiddleware
 
 logger = logging.getLogger(__name__)
 
@@ -124,6 +125,9 @@ class DueDiligenceRequest(BaseModel):
     user_id: Optional[str] = None
     enable_deep_research: bool = Field(default=False)
     developer_name: Optional[str] = None
+    source_url: Optional[str] = None
+    description: Optional[str] = None
+    legal_status: Optional[str] = None
 
     @field_validator("investment_objective", mode="before")
     @classmethod
@@ -1406,6 +1410,9 @@ def get_due_diligence_subagents(enable_deep_research: bool = False) -> List[SubA
             "mode": "isolated"
         })
 
+    for sa in subagents:
+        sa["middleware"] = [DueDiligenceToolGuardrailMiddleware()]
+
     return subagents
 
 
@@ -1485,6 +1492,7 @@ def create_deep_due_diligence_agent(
     )
 
     middleware = list(kwargs.pop("middleware", []))
+    middleware.append(DueDiligenceToolGuardrailMiddleware())
     middleware.append(fs_exclusion)
 
     return create_deep_agent(
